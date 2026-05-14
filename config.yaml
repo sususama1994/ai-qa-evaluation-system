@@ -1,0 +1,100 @@
+# 兼职答疑AI评估系统 - 配置文件
+
+# AI配置
+ai:
+  provider: "workbuddy"  # 可选：workbuddy / openai / zhipu / minimax
+  model: "gpt-4o"
+  api_key_env: "OPENAI_API_KEY"  # 环境变量名
+
+# 评估维度权重配置
+evaluation:
+  weights:
+    timeliness: 0.20       # 及时性权重
+    accuracy: 0.35          # 准确性权重
+    professionalism: 0.25   # 专业表达权重
+    extension: 0.20         # 扩展内容权重
+
+  # 评分等级阈值
+  thresholds:
+    excellent: 90   # 优秀
+    good: 80        # 良好
+    pass: 70        # 合格
+    fail: 60        # 需改进
+
+  # 及时性评判标准（分钟）
+  timeliness:
+    excellent: 10    # 10分钟内
+    good: 30         # 30分钟内
+    pass: 60         # 1小时内
+    fail: 120        # 2小时内
+    zero: 1440       # 次日及以后
+
+# 医学科目配置
+medical:
+  subjects:
+    - nursing          # 护理学
+    - clinical         # 临床医学
+    - pharmacology     # 药理学
+    - anatomy          # 解剖学
+    - physiology       # 生理学
+    - pathology        # 病理学
+
+  # 各科目关键词（用于自动识别答疑科目）
+  keywords:
+    nursing:
+      - 护理
+      - 护士
+      - 护理措施
+      - 护理诊断
+      - 护理程序
+      - 健康宣教
+    clinical:
+      - 临床
+      - 诊断
+      - 症状
+      - 体征
+      - 鉴别诊断
+      - 治疗方案
+    pharmacology:
+      - 药理
+      - 药物
+      - 剂量
+      - 不良反应
+      - 禁忌
+      - 用药
+    anatomy:
+      - 解剖
+      - 结构
+      - 器官
+      - 组织
+      - 骨骼
+
+# 绩效评估配置
+performance:
+  weights:
+    quality: 0.50      # 答疑质量
+    completion: 0.25   # 回复完成率
+    timeliness: 0.15   # 及时回复率
+    ranking: 0.10       # 相对排名
+
+  # 目标值配置
+  targets:
+    monthly_count: 10    # 月度目标回复数
+    timely_rate: 80      # 按时回复率目标（%）
+
+# 图片处理配置
+image:
+  download: true
+  ocr_api: "builtin"     # builtin / tencent / baidu
+  output_dir: "output/images"
+
+# 报表输出配置
+output:
+  format: ["excel", "html"]  # excel / html / json
+  excel_template: "templates/report_template.xlsx"
+  html_template: "templates/report_template.html"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: "output/evaluation.log"

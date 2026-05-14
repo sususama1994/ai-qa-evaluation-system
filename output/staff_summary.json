@@ -1,0 +1,57 @@
+{
+  "兼职 +副主任护师+刘志英": {
+    "total_replies": 1,
+    "total_questions_answered": 1,
+    "response_times": [
+      0.3333333333333333
+    ],
+    "subjects": {
+      "general": 1
+    },
+    "avg_response_time": 0.3333333333333333,
+    "min_response_time": 0.3333333333333333,
+    "max_response_time": 0.3333333333333333
+  },
+  "顾魏": {
+    "total_replies": 1,
+    "total_questions_answered": 1,
+    "response_times": [
+      1.1
+    ],
+    "subjects": {
+      "nursing": 1
+    },
+    "avg_response_time": 1.1,
+    "min_response_time": 1.1,
+    "max_response_time": 1.1
+  },
+  "怀桑": {
+    "total_replies": 1,
+    "total_questions_answered": 1,
+    "response_times": [
+      0.03333333333333333
+    ],
+    "subjects": {
+      "nursing": 1
+    },
+    "avg_response_time": 0.03333333333333333,
+    "min_response_time": 0.03333333333333333,
+    "max_response_time": 0.03333333333333333
+  },
+  "": {
+    "total_replies": 4,
+    "total_questions_answered": 4,
+    "response_times": [
+      5.5e-07,
+      4.941666666666667e-05,
+      4.5499999999999995e-05,
+      4.546666666666666e-05
+    ],
+    "subjects": {
+      "general": 4
+    },
+    "avg_response_time": 3.5233333333333334e-05,
+    "min_response_time": 5.5e-07,
+    "max_response_time": 4.941666666666667e-05
+  }
+}

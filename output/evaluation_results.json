@@ -1,0 +1,222 @@
+[
+  {
+    "qa_id": "q_督学刘老师_20260415094000",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "clinical",
+    "response_minutes": 5.0
+  },
+  {
+    "qa_id": "q_督学王老师_20260415104000",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "clinical",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学刘老师_20260415111800",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "clinical",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学张老师_20260415144300",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "anatomy",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学王老师_20260415162800",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "pharmacology",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学刘老师_20260416090800",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "general",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学张老师_20260416102300",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "pharmacology",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学王老师_20260416135800",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "general",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学刘老师_20260416151800",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "general",
+    "response_minutes": 2.0
+  },
+  {
+    "qa_id": "q_督学王老师_20260416160000",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "nursing",
+    "response_minutes": 5.0
+  },
+  {
+    "qa_id": "q_督学张老师_20260416163000",
+    "staff_name": "unknown",
+    "student_name": "unknown",
+    "timeliness_score": 100,
+    "accuracy_score": 0,
+    "professionalism_score": 0,
+    "extension_score": 0,
+    "total_score": 20.0,
+    "evaluation": "[需要AI完整评估]",
+    "strengths": [],
+    "weaknesses": [
+      "AI评估接口未配置"
+    ],
+    "suggestions": [
+      "请配置AI接口"
+    ],
+    "subject": "physiology",
+    "response_minutes": 5.0
+  }
+]

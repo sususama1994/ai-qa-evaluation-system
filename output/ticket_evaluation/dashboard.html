@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工单评估仪表盘</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header { text-align: center; color: white; padding: 30px 0; }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .card .value { font-size: 2.2em; font-weight: bold; color: #333; }
+        .card .label { color: #666; font-size: 0.9em; margin-top: 8px; }
+        .charts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
+        .chart-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .chart-card h3 { color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .table-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: #f8f9fa; color: #666; }
+        footer { text-align: center; color: rgba(255,255,255,0.7); padding: 20px; }
+        @media (max-width: 768px) { .charts { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 工单答疑评估仪表盘</h1>
+            <p>2026年05月 | 共 49 条工单记录</p>
+        </header>
+        
+        <div class="cards">
+            <div class="card"><div class="value">49</div><div class="label">工单总数</div></div>
+            <div class="card"><div class="value">1</div><div class="label">员工数</div></div>
+            <div class="card"><div class="value">20.0</div><div class="label">平均分</div></div>
+            <div class="card"><div class="value">6</div><div class="label">科目数</div></div>
+        </div>
+        
+        <div class="charts">
+            <div class="chart-card">
+                <h3>📊 科目分布</h3>
+                <canvas id="subjectChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📈 员工绩效</h3>
+                <canvas id="staffChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="table-card">
+            <h3>📋 评估明细</h3>
+            <table>
+                <thead><tr><th>工单编号</th><th>科目</th><th>题型</th><th>响应时长</th><th>综合得分</th></tr></thead>
+                <tbody>
+                    <tr><td>26030127538362</td><td>护理</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030171002094</td><td>护理</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031063509181</td><td>护理</td><td>B1型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26033049165734</td><td>护理</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26033057223503</td><td>护理</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032227418243</td><td>护理</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030639681386</td><td>护理</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030213456382</td><td>护理</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030616588726</td><td>护理</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030180153935</td><td>临床</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030121862496</td><td>临床</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030138369834</td><td>临床</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030198648562</td><td>临床</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030171245394</td><td>临床</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030198401717</td><td>临床</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030344391041</td><td>临床</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030693604391</td><td>临床</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030586501878</td><td>影像</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030505605522</td><td>影像</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030657316450</td><td>影像</td><td>B1型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031176361856</td><td>影像</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031250002203</td><td>影像</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031120851675</td><td>影像</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031150471095</td><td>影像</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031198115728</td><td>影像</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031512777373</td><td>影像</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031029917318</td><td>药学</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031104831383</td><td>药学</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031281337240</td><td>药学</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032940037996</td><td>药学</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031731604076</td><td>药学</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032127531356</td><td>药学</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032507153758</td><td>药学</td><td>B1型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032606866574</td><td>药学</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030326751087</td><td>口腔</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030673655281</td><td>口腔</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031250143061</td><td>口腔</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032467195870</td><td>口腔</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030882625123</td><td>口腔</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031685992017</td><td>口腔</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032714668197</td><td>口腔</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26032900069986</td><td>口腔</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030195094717</td><td>卫生</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030178717917</td><td>卫生</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030146546754</td><td>卫生</td><td>A3/A4型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030277897657</td><td>卫生</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030174155548</td><td>卫生</td><td>案例分析题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26030902404178</td><td>卫生</td><td>X型题</td><td>5.0分钟</td><td>20.0</td></tr><tr><td>26031259784751</td><td>卫生</td><td>A1/A2型题</td><td>5.0分钟</td><td>20.0</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p>工单评估系统 | 2026-05-11 16:47:22</p>
+        </footer>
+    </div>
+    
+    <script>
+        new Chart(document.getElementById('subjectChart'), {
+            type: 'doughnut',
+            data: { labels: ["\u62a4\u7406", "\u4e34\u5e8a", "\u5f71\u50cf", "\u836f\u5b66", "\u53e3\u8154", "\u536b\u751f"], datasets: [{ data: [9, 8, 9, 8, 8, 7], backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'] }] },
+            options: { responsive: true, cutout: '60%' }
+        });
+        new Chart(document.getElementById('staffChart'), {
+            type: 'bar',
+            data: { labels: ["AI\u7b54\u7591\u52a9\u624b"], datasets: [{ label: '综合得分', data: [20.0], backgroundColor: '#667eea', borderRadius: 8 }] },
+            options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+    </script>
+</body>
+</html>

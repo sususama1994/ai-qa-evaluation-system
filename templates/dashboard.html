@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兼职答疑绩效仪表盘</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header { text-align: center; color: white; padding: 30px 0; }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); transition: transform 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5em; margin-bottom: 15px; }
+        .card-icon.blue { background: #e3f2fd; }
+        .card-icon.green { background: #e8f5e9; }
+        .card-icon.orange { background: #fff3e0; }
+        .card-icon.purple { background: #f3e5f5; }
+        .card h3 { color: #666; font-size: 0.9em; margin-bottom: 8px; }
+        .card .value { font-size: 2.2em; font-weight: bold; color: #333; }
+        .card .sub { color: #888; font-size: 0.85em; margin-top: 5px; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .chart-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .chart-card h3 { color: #333; font-size: 1.2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .full-width { grid-column: 1 / -1; }
+        .ranking-table { width: 100%; border-collapse: collapse; }
+        .ranking-table th, .ranking-table td { padding: 15px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .ranking-table th { background: #f8f9fa; color: #666; font-weight: 600; }
+        .ranking-table tr:hover { background: #f8f9fa; }
+        .rank-badge { display: inline-block; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; font-weight: bold; color: white; }
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ffb700); }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a8a8a8); }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b5651d); }
+        .rank-default { background: #e0e0e0; color: #666; }
+        .grade-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+        .grade-excellent { background: #00BFFF; color: white; }
+        .grade-good { background: #00CED1; color: white; }
+        .grade-pass { background: #FFD700; color: #333; }
+        .grade-fail { background: #FF8C00; color: white; }
+        .progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .score-bar { width: 80px; height: 8px; background: #e0e0e0; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 10px; }
+        .score-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 4px; }
+        footer { text-align: center; color: rgba(255,255,255,0.7); padding: 20px; font-size: 0.9em; }
+        @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, 1fr); } .dashboard { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 兼职答疑绩效仪表盘</h1>
+            <p>2026年4月 · 医学考试答疑群绩效报告</p>
+        </header>
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon blue">📝</div>
+                <h3>评估答疑总数</h3>
+                <div class="value" id="total-count">25</div>
+                <div class="sub">条回复记录</div>
+            </div>
+            <div class="card">
+                <div class="card-icon green">👥</div>
+                <h3>兼职员工数</h3>
+                <div class="value" id="staff-count">3</div>
+                <div class="sub">位员工参与答疑</div>
+            </div>
+            <div class="card">
+                <div class="card-icon orange">⏱️</div>
+                <h3>按时回复率</h3>
+                <div class="value" id="timely-rate">80%</div>
+                <div class="sub">30分钟内回复</div>
+            </div>
+            <div class="card">
+                <div class="card-icon purple">⭐</div>
+                <h3>全员平均分</h3>
+                <div class="value" id="avg-score">83.5</div>
+                <div class="sub">综合评分</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="chart-card">
+                <h3>📈 各员工维度得分对比</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📊 月度回复数量分布</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-card full-width">
+                <h3>🏆 员工绩效排名</h3>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th><th>员工姓名</th><th>回复数</th>
+                            <th>综合得分</th><th>及时回复率</th><th>等级</th><th>绩效建议</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p>兼职答疑AI评估系统 · 报告生成时间：2026年4月23日</p>
+        </footer>
+    </div>
+
+    <script>
+        const staffData = [
+            { name: '张三', replyCount: 10, scores: { timeliness: 88, accuracy: 85, professionalism: 82, extension: 80 }, totalScore: 83.8, timelyRate: 90, grade: '良好', gradeClass: 'grade-good', suggestion: '继续保持，可加强扩展内容' },
+            { name: '李四', replyCount: 8, scores: { timeliness: 80, accuracy: 82, professionalism: 85, extension: 75 }, totalScore: 80.7, timelyRate: 75, grade: '良好', gradeClass: 'grade-good', suggestion: '注意提升回复及时性' },
+            { name: '王五', replyCount: 7, scores: { timeliness: 72, accuracy: 78, professionalism: 80, extension: 70 }, totalScore: 75.4, timelyRate: 57, grade: '合格', gradeClass: 'grade-pass', suggestion: '需全面提升，建议参加培训' }
+        ];
+        document.getElementById('total-count').textContent = staffData.reduce((sum, s) => sum + s.replyCount, 0);
+        document.getElementById('staff-count').textContent = staffData.length;
+        document.getElementById('timely-rate').textContent = Math.round(staffData.reduce((sum, s) => sum + s.timelyRate, 0) / staffData.length) + '%';
+        document.getElementById('avg-score').textContent = (staffData.reduce((sum, s) => sum + s.totalScore, 0) / staffData.length).toFixed(1);
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        new Chart(radarCtx, { type: 'radar', data: { labels: ['及时性', '准确性', '专业表达', '扩展内容'], datasets: staffData.map((s, i) => ({ label: s.name, data: [s.scores.timeliness, s.scores.accuracy, s.scores.professionalism, s.scores.extension], backgroundColor: ['rgba(102, 126, 234, 0.2)', 'rgba(118, 75, 162, 0.2)', 'rgba(255, 99, 132, 0.2)'][i], borderColor: ['#667eea', '#764ba2', '#ff6384'][i], borderWidth: 2 })) }, options: { responsive: true, scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20 } } } } });
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, { type: 'bar', data: { labels: staffData.map(s => s.name), datasets: [{ label: '回复数量', data: staffData.map(s => s.replyCount), backgroundColor: ['#667eea', '#764ba2', '#ff6384'], borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+        const rankingBody = document.getElementById('ranking-body');
+        staffData.sort((a, b) => b.totalScore - a.totalScore);
+        staffData.forEach((s, i) => { const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-default'; rankingBody.innerHTML += `<tr><td><span class="rank-badge ${rankClass}">${i + 1}</span></td><td><strong>${s.name}</strong></td><td>${s.replyCount}条</td><td><span class="score-bar"><span class="score-fill" style="width: ${s.totalScore}%"></span></span>${s.totalScore.toFixed(1)}分</td><td>${s.timelyRate}%<div class="progress-bar"><div class="progress-fill" style="width: ${s.timelyRate}%; background: ${s.timelyRate >= 80 ? '#00CED1' : '#FF8C00'}"></div></div></td><td><span class="grade-badge ${s.gradeClass}">${s.grade}</span></td><td style="color: #666; font-size: 0.9em;">${s.suggestion}</td></tr>`; });
+    </script>
+</body>
+</html>

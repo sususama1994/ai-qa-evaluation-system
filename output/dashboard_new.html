@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兼职答疑AI评估仪表盘</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .stat-card .num {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 8px 0;
+        }
+        .stat-card .label { color: #888; font-size: 14px; }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .chart-card h3 {
+            margin-bottom: 16px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+        .table-card h3 {
+            margin-bottom: 16px;
+            color: #333;
+            font-size: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+        }
+        td.left { text-align: left; }
+        tr:hover { background: #f8f9fa; }
+
+        .high { color: #52c41a; font-weight: bold; }
+        .medium { color: #faad14; font-weight: bold; }
+        .low { color: #f5222d; font-weight: bold; }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 兼职答疑AI评估仪表盘</h1>
+        <p>评估时间: 2026-05-07 17:23:27 | 数据来源: 答疑AI分析-工单筛选数据.xlsx</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="label">总答疑数</div>
+            <div class="num">9</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">参与老师</div>
+            <div class="num">4</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">平均分</div>
+            <div class="num">66.8</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">评估维度</div>
+            <div class="num">4</div>
+            <div class="label">准确性35 | 表达25 | 扩展20 | 完整20</div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h3>📊 老师均分排名</h3>
+            <canvas id="rankChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>📈 各维度均分对比</h3>
+            <canvas id="dimensionChart"></canvas>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <h3>📋 评分明细表</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>老师</th>
+                    <th>题目ID</th>
+                    <th>问题摘要</th>
+                    <th>准确性(35)</th>
+                    <th>表达(25)</th>
+                    <th>扩展(20)</th>
+                    <th>完整(20)</th>
+                    <th>总分</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td>老师7928</td>
+            <td>281741</td>
+            <td class="left">治疗化脓性链球菌引 起的急性咽炎，宜选用的药物是...</td>
+            <td class="medium">28</td>
+            <td class="high">20</td>
+            <td class="medium">10</td>
+            <td class="high">16</td>
+            <td class="medium"><strong>74</strong></td>
+        </tr>
+        <tr>
+            <td>老师9663</td>
+            <td>281331</td>
+            <td class="left">我国中药新药按药品管理要求分为...</td>
+            <td class="medium">20</td>
+            <td class="medium">15</td>
+            <td class="medium">10</td>
+            <td class="medium">12</td>
+            <td class="low"><strong>57</strong></td>
+        </tr>
+        <tr>
+            <td>老师9663</td>
+            <td>282484</td>
+            <td class="left">患者低密度脂蛋白胆固醇应控制在...</td>
+            <td class="medium">20</td>
+            <td class="medium">15</td>
+            <td class="medium">10</td>
+            <td class="medium">12</td>
+            <td class="low"><strong>57</strong></td>
+        </tr>
+        <tr>
+            <td>老师9663</td>
+            <td>283197</td>
+            <td class="left">通过实验室检查，血钾2.8mmol/L,确诊为洋地黄中毒，应采取下列哪些措施...</td>
+            <td class="medium">20</td>
+            <td class="high">20</td>
+            <td class="high">15</td>
+            <td class="high">16</td>
+            <td class="medium"><strong>71</strong></td>
+        </tr>
+        <tr>
+            <td>老师9663</td>
+            <td>297437</td>
+            <td class="left">防止制剂中药物氧化的方法有...</td>
+            <td class="medium">20</td>
+            <td class="medium">15</td>
+            <td class="medium">10</td>
+            <td class="medium">12</td>
+            <td class="low"><strong>57</strong></td>
+        </tr>
+        <tr>
+            <td>老师7920</td>
+            <td>280407</td>
+            <td class="left">可摘局部义齿修复，下列说法哪项正确...</td>
+            <td class="medium">28</td>
+            <td class="high">20</td>
+            <td class="high">15</td>
+            <td class="high">16</td>
+            <td class="medium"><strong>79</strong></td>
+        </tr>
+        <tr>
+            <td>老师7920</td>
+            <td>286509</td>
+            <td class="left">耳检查应注意...</td>
+            <td class="medium">20</td>
+            <td class="medium">15</td>
+            <td class="medium">10</td>
+            <td class="medium">12</td>
+            <td class="low"><strong>57</strong></td>
+        </tr>
+        <tr>
+            <td>老师11123</td>
+            <td>295569</td>
+            <td class="left">如果<img width="23" height="18" src="https://bdcdn-p...</td>
+            <td class="medium">28</td>
+            <td class="high">20</td>
+            <td class="high">15</td>
+            <td class="high">16</td>
+            <td class="medium"><strong>79</strong></td>
+        </tr>
+        <tr>
+            <td>老师11123</td>
+            <td>297644</td>
+            <td class="left">体瓷和切瓷的构筑中，下列说法错误的是...</td>
+            <td class="medium">28</td>
+            <td class="high">20</td>
+            <td class="medium">10</td>
+            <td class="medium">12</td>
+            <td class="medium"><strong>70</strong></td>
+        </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>由 兼职答疑AI评估系统 自动生成 | 2026-05-07 17:24:41</p>
+    </div>
+
+    <script>
+        // 老师排名图表
+        new Chart(document.getElementById('rankChart'), {
+            type: 'bar',
+            data: {
+                labels: ["老师11123 (2条)", "老师7928 (1条)", "老师7920 (2条)", "老师9663 (4条)"],
+                datasets: [{
+                    label: '均分',
+                    data: [74.5, 74.0, 68.0, 60.5],
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe'],
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `均分: ${ctx.parsed.x}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        max: 100,
+                        title: { display: true, text: '平均分' }
+                    }
+                }
+            }
+        });
+
+        // 维度对比图表
+        new Chart(document.getElementById('dimensionChart'), {
+            type: 'radar',
+            data: {
+                labels: ["准确性", "专业表达", "扩展内容", "完整性"],
+                datasets: [
+                    {
+                        label: '老师7928',
+                        data: [28.0, 20.0, 10.0, 16.0],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102,126,234,0.1)',
+                    }
+                    ,{
+                        label: '老师9663',
+                        data: [20.0, 16.2, 11.2, 13.0],
+                        borderColor: "#f093fb",
+                        backgroundColor: 'rgba(0,0,0,0)',
+                    }
+                    ,{
+                        label: '老师7920',
+                        data: [24.0, 17.5, 12.5, 14.0],
+                        borderColor: "#4facfe",
+                        backgroundColor: 'rgba(0,0,0,0)',
+                    }
+                    ,{
+                        label: '老师11123',
+                        data: [28.0, 20.0, 12.5, 14.0],
+                        borderColor: "#43e97b",
+                        backgroundColor: 'rgba(0,0,0,0)',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        max: 35,
+                        min: 0,
+                        ticks: { stepSize: 5 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

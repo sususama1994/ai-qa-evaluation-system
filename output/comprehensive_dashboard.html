@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>综合评估仪表盘 - 兼职答疑AI评估系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1500px; margin: 0 auto; }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .stat-icon.blue { background: #e3f2fd; color: #1976d2; }
+        .stat-icon.green { background: #e8f5e9; color: #388e3c; }
+        .stat-icon.orange { background: #fff3e0; color: #f57c00; }
+        .stat-icon.purple { background: #f3e5f5; color: #7b1fa2; }
+        .stat-icon.red { background: #ffebee; color: #c62828; }
+        .stat-icon.cyan { background: #e0f7fa; color: #00838f; }
+        .stat-card h3 { color: #666; font-size: 0.9em; margin-bottom: 8px; }
+        .stat-card .value { font-size: 2.2em; font-weight: bold; color: #333; }
+        .stat-card .sub { color: #888; font-size: 0.85em; margin-top: 5px; }
+        .stat-card .grade-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 1200px) {
+            .charts-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .chart-card h3 {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        .table-card h3 {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+            white-space: nowrap;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tr:hover { background: #fafafa; }
+        
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            color: white;
+        }
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ffb700); }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a8a8a8); }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b5651d); }
+        .rank-default { background: #e0e0e0; color: #666; }
+        
+        .grade-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .grade-excellent { background: #00BFFF; color: white; }
+        .grade-good { background: #00CED1; color: white; }
+        .grade-pass { background: #FFD700; color: #333; }
+        .grade-fail { background: #FF8C00; color: white; }
+        
+        .mini-bar {
+            width: 80px;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+        .mini-bar span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+        }
+        
+        .score-value {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            padding: 20px;
+            font-size: 0.9em;
+        }
+        
+        .section-divider {
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 兼职答疑综合评估仪表盘</h1>
+            <p>评估周期：2026年05月 | 报告生成时间：2026-05-11 16:34:23</p>
+        </header>
+        
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon blue">📝</div>
+                <h3>评估答疑总数</h3>
+                <div class="value">11</div>
+                <div class="sub">条回复记录</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">👥</div>
+                <h3>兼职员工数</h3>
+                <div class="value">1</div>
+                <div class="sub">位员工参与答疑</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">⏱️</div>
+                <h3>平均响应时长</h3>
+                <div class="value">2.8</div>
+                <div class="sub">分钟</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">⭐</div>
+                <h3>全员平均分</h3>
+                <div class="value" style="color:#f5222d">20.0</div>
+                <div class="sub">综合评分</div>
+                <span class="grade-badge grade-fail">不合格</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon cyan">✅</div>
+                <h3>及时回复率</h3>
+                <div class="value">100.0%</div>
+                <div class="sub">60分钟内回复</div>
+            </div>
+        </div>
+        
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>📈 员工绩效排名</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📊 科目分布</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>🎯 核心维度分析</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="table-card">
+            <h3>🏆 员工绩效排名详情</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>员工姓名</th>
+                        <th>回复数</th>
+                        <th>综合得分</th>
+                        <th>平均响应时长</th>
+                        <th>及时率</th>
+                        <th>等级</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td><span class="rank-badge rank-1">1</span></td>
+            <td><strong>unknown</strong></td>
+            <td>11条</td>
+            <td><span class="mini-bar"><span style="width:20.0%"></span></span>20.0</td>
+            <td>2.8分钟</td>
+            <td>100.0%</td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="table-card">
+            <h3>📋 评估明细</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>员工姓名</th>
+                        <th>所属科目</th>
+                        <th>响应时长</th>
+                        <th>及时性</th>
+                        <th>准确性</th>
+                        <th>专业表达</th>
+                        <th>扩展内容</th>
+                        <th>综合得分</th>
+                        <th>等级</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td>1</td>
+            <td>unknown</td>
+            <td>临床医学</td>
+            <td>5.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>unknown</td>
+            <td>临床医学</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>unknown</td>
+            <td>临床医学</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>unknown</td>
+            <td>解剖学</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>unknown</td>
+            <td>药理学</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>unknown</td>
+            <td>综合</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>unknown</td>
+            <td>药理学</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>unknown</td>
+            <td>综合</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td>unknown</td>
+            <td>综合</td>
+            <td>2.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td>unknown</td>
+            <td>护理学</td>
+            <td>5.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td>unknown</td>
+            <td>生理学</td>
+            <td>5.0分钟</td>
+            <td>100</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td><span class="score-value" style="color:#f5222d">20.0</span></td>
+            <td><span class="grade-badge grade-fail">不合格</span></td>
+        </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="section-divider"></div>
+        
+        <div class="chart-card full-width">
+            <h3>📊 评估维度说明</h3>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 20px;">
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 10px;">
+                    <div style="font-size: 1.5em; margin-bottom: 10px;">⏱️</div>
+                    <div style="font-weight: bold; color: #1976d2;">及时性 (20%)</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">回复响应速度，考核快速响应能力</div>
+                </div>
+                <div style="background: #e8f5e9; padding: 15px; border-radius: 10px;">
+                    <div style="font-size: 1.5em; margin-bottom: 10px;">✅</div>
+                    <div style="font-weight: bold; color: #388e3c;">准确性 (35%)</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">答案正确无误，考核专业知识掌握</div>
+                </div>
+                <div style="background: #fff3e0; padding: 15px; border-radius: 10px;">
+                    <div style="font-size: 1.5em; margin-bottom: 10px;">📝</div>
+                    <div style="font-weight: bold; color: #f57c00;">专业表达 (25%)</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">条理清晰、用词规范</div>
+                </div>
+                <div style="background: #f3e5f5; padding: 15px; border-radius: 10px;">
+                    <div style="font-size: 1.5em; margin-bottom: 10px;">📚</div>
+                    <div style="font-weight: bold; color: #7b1fa2;">扩展内容 (20%)</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">关联考点、提供技巧</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>兼职答疑AI评估系统 · 本报告仅供内部绩效评估使用</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 员工绩效排名柱状图
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: ["unknown"],
+                datasets: [{
+                    label: '综合得分',
+                    data: [20.0],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(118, 75, 162, 0.8)',
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(255, 159, 64, 0.8)',
+                        'rgba(75, 192, 192, 0.8)'
+                    ],
+                    borderRadius: 8,
+                    barThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `得分: ${ctx.parsed.y}分`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: { display: true, text: '综合得分' }
+                    }
+                }
+            }
+        });
+        
+        // 科目分布饼图
+        new Chart(document.getElementById('pieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ["临床医学", "解剖学", "药理学", "综合", "护理学", "生理学"],
+                datasets: [{
+                    data: [3, 1, 2, 3, 1, 1],
+                    backgroundColor: [
+                        '#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+        
+        // 核心维度雷达图
+        new Chart(document.getElementById('radarChart'), {
+            type: 'radar',
+            data: {
+                labels: ["及时性", "准确性", "专业表达", "扩展内容"],
+                datasets: [{
+                    label: '平均得分',
+                    data: [100.0, 0.0, 0.0, 0.0],
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    borderColor: '#667eea',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#667eea',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { stepSize: 20 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

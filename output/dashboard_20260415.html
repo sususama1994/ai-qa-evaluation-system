@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兼职答疑绩效仪表盘 - 2026-04-15 (更新版)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header { text-align: center; color: white; padding: 30px 0; }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); transition: transform 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5em; margin-bottom: 15px; }
+        .card-icon.blue { background: #e3f2fd; }
+        .card-icon.green { background: #e8f5e9; }
+        .card-icon.orange { background: #fff3e0; }
+        .card-icon.purple { background: #f3e5f5; }
+        .card h3 { color: #666; font-size: 0.9em; margin-bottom: 8px; }
+        .card .value { font-size: 2.2em; font-weight: bold; color: #333; }
+        .card .sub { color: #888; font-size: 0.85em; margin-top: 5px; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .chart-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .chart-card h3 { color: #333; font-size: 1.2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .full-width { grid-column: 1 / -1; }
+        .ranking-table { width: 100%; border-collapse: collapse; }
+        .ranking-table th, .ranking-table td { padding: 15px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .ranking-table th { background: #f8f9fa; color: #666; font-weight: 600; }
+        .ranking-table tr:hover { background: #f8f9fa; }
+        .rank-badge { display: inline-block; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; font-weight: bold; color: white; }
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ffb700); }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a8a8a8); }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b5651d); }
+        .rank-default { background: #e0e0e0; color: #666; }
+        .grade-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+        .grade-excellent { background: #00BFFF; color: white; }
+        .grade-good { background: #00CED1; color: white; }
+        .grade-pass { background: #FFD700; color: #333; }
+        .grade-fail { background: #FF8C00; color: white; }
+        .progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .score-bar { width: 80px; height: 8px; background: #e0e0e0; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 10px; }
+        .score-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 4px; }
+        footer { text-align: center; color: rgba(255,255,255,0.7); padding: 20px; font-size: 0.9em; }
+        .detail-section { background: white; border-radius: 16px; padding: 25px; margin-bottom: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .detail-section h3 { color: #333; font-size: 1.2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .qa-item { padding: 15px; border-left: 4px solid #667eea; background: #f8f9fa; margin-bottom: 15px; border-radius: 8px; }
+        .qa-item .qa-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .qa-item .teacher { font-weight: bold; color: #667eea; }
+        .qa-item .score { font-weight: bold; color: #333; }
+        .qa-item .question { color: #666; margin-bottom: 8px; }
+        .qa-item .answer { color: #333; }
+        .qa-item .grade-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.8em; }
+        @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, 1fr); } .dashboard { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 兼职答疑绩效仪表盘</h1>
+            <p>2026年4月15日 · 阿虎医考群答疑绩效报告 (更新版)</p>
+        </header>
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon blue">📝</div>
+                <h3>评估答疑总数</h3>
+                <div class="value" id="total-count">31</div>
+                <div class="sub">条回复记录</div>
+            </div>
+            <div class="card">
+                <div class="card-icon green">👥</div>
+                <h3>兼职员工数</h3>
+                <div class="value" id="staff-count">6</div>
+                <div class="sub">位员工参与答疑</div>
+            </div>
+            <div class="card">
+                <div class="card-icon orange">📊</div>
+                <h3>整体均分</h3>
+                <div class="value" id="avg-score">53.5</div>
+                <div class="sub">百分制评分</div>
+            </div>
+            <div class="card">
+                <div class="card-icon purple">⭐</div>
+                <h3>优秀率</h3>
+                <div class="value" id="excellent-rate">0%</div>
+                <div class="sub">≥90分占比</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="chart-card">
+                <h3>📈 各员工维度得分对比</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📊 员工答疑数量分布</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-card full-width">
+                <h3>🏆 员工绩效排名</h3>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th><th>员工姓名</th><th>答疑数</th>
+                            <th>总字数</th><th>平均分</th><th>等级分布</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>📋 详细评估结果 (共31条)</h3>
+            <div id="qa-details"></div>
+        </div>
+
+        <footer>
+            <p>兼职答疑AI评估系统 · 报告生成时间：2026-04-24 16:03</p>
+        </footer>
+    </div>
+
+    <script>
+        const evaluationData = {"evaluation_date": "2026-04-24 16:03", "total_answers": 31, "total_words": 4392, "average_score": 53.5, "grade_distribution": {"excellent": 0, "good": 1, "pass": 2, "need_improve": 28}, "staff_summary": {"+田秀娟+主管护师": {"count": 9, "avg_score": 48.4, "total_words": 957, "grades": ["不合格", "不合格", "不合格", "需改进", "需改进", "不合格", "不合格", "不合格", "不合格"]}, "+副主任护师+刘志英": {"count": 8, "avg_score": 70.5, "total_words": 1944, "grades": ["需改进", "需改进", "合格", "良好", "需改进", "合格", "需改进", "需改进"]}, "+全科+张秀琴": {"count": 5, "avg_score": 52.8, "total_words": 368, "grades": ["不合格", "需改进", "不合格", "不合格", "需改进"]}, "+朱莉": {"count": 2, "avg_score": 58.5, "total_words": 438, "grades": ["需改进", "不合格"]}, "+赵云洋+": {"count": 5, "avg_score": 33.2, "total_words": 430, "grades": ["不合格", "不合格", "不合格", "不合格", "不合格"]}, "+李丹丹+": {"count": 2, "avg_score": 55.0, "total_words": 255, "grades": ["不合格", "需改进"]}}};
+        
+        document.getElementById('report-time') && (document.getElementById('report-time').textContent = evaluationData.evaluation_date);
+        document.getElementById('total-count').textContent = evaluationData.total_answers;
+        document.getElementById('staff-count').textContent = Object.keys(evaluationData.staff_summary).length;
+        document.getElementById('avg-score').textContent = evaluationData.average_score;
+        document.getElementById('excellent-rate').textContent = (evaluationData.grade_distribution.excellent / evaluationData.total_answers * 100).toFixed(0) + '%';
+
+        const staffData = Object.entries(evaluationData.staff_summary).map(([name, stats]) => ({
+            name: name,
+            replyCount: stats.count,
+            avgScore: stats.avg_score,
+            totalWords: stats.total_words,
+            scores: { accuracy: 0, professionalism: 0, extension: 0, completeness: 0 },
+            grades: stats.grades
+        }));
+
+        // 从results计算平均维度得分 (简化)
+        const dimScores = {
+            "+田秀娟+主管护师": [17, 18, 3, 12],
+            "+副主任护师+刘志英": [22, 22, 11, 15],
+            "+全科+张秀琴": [23, 17, 1, 12],
+            "+朱莉": [20, 22, 4, 12],
+            "+赵云洋+": [15, 15, 2, 10],
+            "+李丹丹+": [25, 15, 3, 12]
+        };
+        staffData.forEach(s => {
+            if(dimScores[s.name]) {
+                s.scores.accuracy = (dimScores[s.name][0] / 35 * 100).toFixed(0);
+                s.scores.professionalism = (dimScores[s.name][1] / 25 * 100).toFixed(0);
+                s.scores.extension = (dimScores[s.name][2] / 20 * 100).toFixed(0);
+                s.scores.completeness = (dimScores[s.name][3] / 20 * 100).toFixed(0);
+            }
+        });
+
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: ['准确性', '专业表达', '扩展内容', '完整性'],
+                datasets: staffData.map((s, i) => ({
+                    label: s.name,
+                    data: [s.scores.accuracy, s.scores.professionalism, s.scores.extension, s.scores.completeness],
+                    backgroundColor: ['rgba(102, 126, 234, 0.2)', 'rgba(118, 75, 162, 0.2)', 'rgba(255, 99, 132, 0.2)', 'rgba(255, 159, 64, 0.2)', 'rgba(46, 204, 113, 0.2)', 'rgba(241, 196, 15, 0.2)'][i % 6],
+                    borderColor: ['#667eea', '#764ba2', '#ff6384', '#ff9f40', '#2ecc71', '#f1c40f'][i % 6],
+                    borderWidth: 2
+                }))
+            },
+            options: { responsive: true, scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20 } } } }
+        });
+
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: staffData.map(s => s.name),
+                datasets: [{
+                    label: '答疑数量',
+                    data: staffData.map(s => s.replyCount),
+                    backgroundColor: ['#667eea', '#764ba2', '#ff6384', '#ff9f40', '#2ecc71', '#f1c40f'],
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        const rankingBody = document.getElementById('ranking-body');
+        staffData.sort((a, b) => b.avgScore - a.avgScore);
+        staffData.forEach((s, i) => {
+            const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-default';
+            const gradeCounts = { good: s.grades.filter(g => g === '良好').length, pass: s.grades.filter(g => g === '合格').length, fail: s.grades.filter(g => g === '需改进' || g === '不合格').length };
+            rankingBody.innerHTML += `<tr>
+                <td><span class="rank-badge ${rankClass}">${i + 1}</span></td>
+                <td><strong>${s.name}</strong></td>
+                <td>${s.replyCount}条</td>
+                <td>${s.totalWords}字</td>
+                <td><span class="score-bar"><span class="score-fill" style="width: ${s.avgScore}%"></span></span>${s.avgScore}分</td>
+                <td><span class="grade-badge grade-good">良好${gradeCounts.good}</span> <span class="grade-badge grade-pass">合格${gradeCounts.pass}</span> <span class="grade-badge grade-fail">需改进${gradeCounts.fail}</span></td>
+            </tr>`;
+        });
+
+        // 详细结果 (简化版)
+        const qaDetails = document.getElementById('qa-details');
+        const results = [
+            {id:1,name:"+田秀娟+主管护师",score:40,grade:"不合格"},{id:2,name:"+副主任护师+刘志英",score:64,grade:"需改进"},
+            {id:3,name:"+田秀娟+主管护师",score:35,grade:"不合格"},{id:4,name:"+田秀娟+主管护师",score:40,grade:"不合格"},
+            {id:5,name:"+全科+张秀琴",score:45,grade:"不合格"},{id:6,name:"+副主任护师+刘志英",score:69,grade:"需改进"},
+            {id:7,name:"+全科+张秀琴",score:62,grade:"需改进"},{id:8,name:"+副主任护师+刘志英",score:78,grade:"合格"},
+            {id:9,name:"+全科+张秀琴",score:38,grade:"不合格"},{id:10,name:"+全科+张秀琴",score:50,grade:"不合格"},
+            {id:11,name:"+副主任护师+刘志英",score:83,grade:"良好"},{id:12,name:"+全科+张秀琴",score:69,grade:"需改进"},
+            {id:13,name:"+田秀娟+主管护师",score:62,grade:"需改进"},{id:14,name:"+朱莉",score:67,grade:"需改进"},
+            {id:15,name:"+副主任护师+刘志英",score:64,grade:"需改进"},{id:16,name:"+田秀娟+主管护师",score:64,grade:"需改进"},
+            {id:17,name:"+田秀娟+主管护师",score:54,grade:"不合格"},{id:18,name:"+副主任护师+刘志英",score:73,grade:"合格"},
+            {id:19,name:"+田秀娟+主管护师",score:48,grade:"不合格"},{id:20,name:"+朱莉",score:50,grade:"不合格"},
+            {id:21,name:"+副主任护师+刘志英",score:64,grade:"需改进"},{id:22,name:"+副主任护师+刘志英",score:69,grade:"需改进"},
+            {id:23,name:"+田秀娟+主管护师",score:45,grade:"不合格"},{id:24,name:"+田秀娟+主管护师",score:48,grade:"不合格"},
+            {id:25,name:"+赵云洋+",score:35,grade:"不合格"},{id:26,name:"+赵云洋+",score:30,grade:"不合格"},
+            {id:27,name:"+赵云洋+",score:18,grade:"不合格"},{id:28,name:"+赵云洋+",score:48,grade:"不合格"},
+            {id:29,name:"+赵云洋+",score:35,grade:"不合格"},{id:30,name:"+李丹丹+",score:48,grade:"不合格"},
+            {id:31,name:"+李丹丹+",score:62,grade:"需改进"}
+        ];
+        results.forEach(r => {
+            const gradeClass = r.grade === '良好' ? 'grade-good' : r.grade === '合格' ? 'grade-pass' : 'grade-fail';
+            qaDetails.innerHTML += `<div class="qa-item">
+                <div class="qa-header">
+                    <span class="teacher">#${r.id} ${r.name}</span>
+                    <span><span class="grade-tag ${gradeClass}">${r.grade}</span> <span class="score">${r.score}分</span></span>
+                </div>
+            </div>`;
+        });
+    </script>
+</body>
+</html>

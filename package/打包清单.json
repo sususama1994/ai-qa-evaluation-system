@@ -1,0 +1,32 @@
+{
+  "name": "兼职答疑AI评估系统",
+  "version": "1.0",
+  "description": "医学考试答疑群兼职老师回复质量自动化评估工具",
+  "updated": "2026-04-23",
+  "files": [
+    {"path": "main.py", "desc": "主程序入口"},
+    {"path": "config.yaml", "desc": "配置文件"},
+    {"path": "README.md", "desc": "项目说明"},
+    {"path": "01_系统架构.md", "desc": "系统架构文档（含身份说明）"},
+    {"path": "modules/", "desc": "核心模块目录"},
+    {"path": "modules/preprocess.py", "desc": "数据预处理模块"},
+    {"path": "modules/image_handler.py", "desc": "图片处理模块"},
+    {"path": "modules/evaluator.py", "desc": "AI评估引擎"},
+    {"path": "modules/reporter.py", "desc": "报表生成器"},
+    {"path": "modules/ahuhu_adapter.py", "desc": "阿虎平台适配"},
+    {"path": "modules/__init__.py", "desc": "模块初始化"},
+    {"path": "scripts/", "desc": "辅助脚本目录"},
+    {"path": "templates/", "desc": "HTML模板目录"},
+    {"path": "data/", "desc": "数据示例目录"},
+    {"path": "output/", "desc": "输出目录"}
+  ],
+  "identity_update": {
+    "date": "2026-04-23",
+    "change": "调整身份识别逻辑",
+    "details": {
+      "field": "是否员工",
+      "yes": "督学（提问者，代表学员）",
+      "no": "兼职老师（被评估者）"
+    }
+  }
+}

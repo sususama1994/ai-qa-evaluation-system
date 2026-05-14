@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兼职答疑AI评估报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.8;
+        }
+        
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .ranking-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        .ranking-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .ranking-table tr:hover {
+            background: #f8f9ff;
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+        }
+        
+        .rank-1 { background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%); color: white; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0 0%, #a9a9a9 100%); color: white; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32 0%, #b87333 100%); color: white; }
+        
+        .score-bar {
+            width: 100px;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+        
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .grade-excellent { background: linear-gradient(90deg, #00c853, #69f0ae); }
+        .grade-good { background: linear-gradient(90deg, #00b0ff, #69d2f7); }
+        .grade-pass { background: linear-gradient(90deg, #ffab00, #ffd54f); }
+        .grade-need { background: linear-gradient(90deg, #ff5252, #ff8a80); }
+        
+        .grade-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        .grade-excellent { background: #00c853; color: white; }
+        .grade-good { background: #00b0ff; color: white; }
+        .grade-pass { background: #ffab00; color: white; }
+        .grade-need { background: #ff5252; color: white; }
+        
+        .detail-section {
+            margin-top: 30px;
+        }
+        
+        .detail-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .detail-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .detail-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .detail-content {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .detail-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #999;
+        }
+        
+        .detail-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .strengths {
+            margin-top: 10px;
+        }
+        
+        .strength-tag {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .chart-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .pie-chart {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .summary-box h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .suggestion-list {
+            list-style: none;
+            text-align: left;
+            margin-top: 15px;
+        }
+        
+        .suggestion-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .suggestion-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .ranking-table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 兼职答疑AI评估报告</h1>
+            <p>阿虎医考群 | 评估日期: 2026-04-23</p>
+        </div>
+        
+        <div class="card">
+            <div class="stats-grid">
+                <div class="stat-card highlight">
+                    <div class="stat-number">22</div>
+                    <div class="stat-label">总答疑数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3269</div>
+                    <div class="stat-label">总字数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">148</div>
+                    <div class="stat-label">平均每条字数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">57.5</div>
+                    <div class="stat-label">平均得分</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">🏆 兼职员工绩效排名</h2>
+            <table class="ranking-table">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>姓名</th>
+                        <th>答疑数</th>
+                        <th>总字数</th>
+                        <th>平均分</th>
+                        <th>等级分布</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="rank-badge rank-1">1</span></td>
+                        <td><strong>兼职+副主任护师+刘志英</strong></td>
+                        <td>8条</td>
+                        <td>1944字</td>
+                        <td>
+                            <strong style="color: #1976d2;">70.5分</strong>
+                            <div class="score-bar"><div class="score-bar-fill grade-pass" style="width: 70%;"></div></div>
+                        </td>
+                        <td>
+                            <span class="grade-badge grade-good">良好×1</span>
+                            <span class="grade-badge grade-pass">合格×2</span>
+                            <span class="grade-badge grade-need">需改进×5</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="rank-badge rank-2">2</span></td>
+                        <td><strong>兼职+全科+张秀琴</strong></td>
+                        <td>5条</td>
+                        <td>368字</td>
+                        <td>
+                            <strong style="color: #ff5252;">52.8分</strong>
+                            <div class="score-bar"><div class="score-bar-fill grade-need" style="width: 52%;"></div></div>
+                        </td>
+                        <td>
+                            <span class="grade-badge grade-need">需改进×5</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="rank-badge rank-3">3</span></td>
+                        <td><strong>兼职+田秀娟+主管护师</strong></td>
+                        <td>9条</td>
+                        <td>957字</td>
+                        <td>
+                            <strong style="color: #ff5252;">48.4分</strong>
+                            <div class="score-bar"><div class="score-bar-fill grade-need" style="width: 48%;"></div></div>
+                        </td>
+                        <td>
+                            <span class="grade-badge grade-need">需改进×9</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">📈 评分分布</h2>
+            <div class="chart-container">
+                <div>
+                    <h4 style="margin-bottom: 15px; text-align: center;">等级分布</h4>
+                    <table class="ranking-table" style="font-size: 0.9em;">
+                        <tr>
+                            <td><span class="grade-badge grade-excellent">优秀</span></td>
+                            <td>≥90分</td>
+                            <td><strong>0条</strong> (0.0%)</td>
+                            <td style="width: 100px;">
+                                <div class="score-bar"><div class="score-bar-fill grade-excellent" style="width: 0%;"></div></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="grade-badge grade-good">良好</span></td>
+                            <td>80-89分</td>
+                            <td><strong>1条</strong> (4.5%)</td>
+                            <td>
+                                <div class="score-bar"><div class="score-bar-fill grade-good" style="width: 4.5%;"></div></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="grade-badge grade-pass">合格</span></td>
+                            <td>70-79分</td>
+                            <td><strong>2条</strong> (9.1%)</td>
+                            <td>
+                                <div class="score-bar"><div class="score-bar-fill grade-pass" style="width: 9%;"></div></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="grade-badge grade-need">需改进</span></td>
+                            <td>&lt;70分</td>
+                            <td><strong>19条</strong> (86.4%)</td>
+                            <td>
+                                <div class="score-bar"><div class="score-bar-fill grade-need" style="width: 86%;"></div></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 15px; text-align: center;">评估维度得分率</h4>
+                    <table class="ranking-table" style="font-size: 0.9em;">
+                        <tr>
+                            <td>准确性</td>
+                            <td>均分 <strong>20.5</strong>/35</td>
+                            <td style="width: 100px;">
+                                <div class="score-bar"><div class="score-bar-fill grade-pass" style="width: 58%;"></div></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>专业表达</td>
+                            <td>均分 <strong>18.4</strong>/25</td>
+                            <td>
+                                <div class="score-bar"><div class="score-bar-fill grade-good" style="width: 73%;"></div></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>扩展内容</td>
+                            <td>均分 <strong>5.4</strong>/20</td>
+                            <td>
+                                <div class="score-bar"><div class="score-bar-fill grade-need" style="width: 27%;"></div></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>完整性</td>
+                            <td>均分 <strong>12.3</strong>/20</td>
+                            <td>
+                                <div class="score-bar"><div class="score-bar-fill grade-pass" style="width: 61%;"></div></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="summary-box">
+                <h3>📋 综合评价</h3>
+                <p style="font-size: 1.1em; margin-bottom: 20px;">
+                    本次评估共分析了 <strong>3名兼职员工</strong> 的 <strong>22条答疑记录</strong>，
+                    整体平均得分为 <strong>57.5分</strong>，整体表现<strong>需改进</strong>。
+                </p>
+                <ul class="suggestion-list">
+                    <li>建议增加原理解释和判断依据</li>
+                    <li>建议提供更多考试技巧和记忆口诀</li>
+                    <li>建议增加相关考点延伸和关联知识点</li>
+                    <li>建议提高专业术语使用的规范性</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card detail-section">
+            <h3>📝 优秀答疑示例</h3>
+            
+            <div class="detail-item">
+                <div class="detail-header">
+                    <span class="detail-title">#08 - 兼职+副主任护师+刘志英</span>
+                    <span class="grade-badge grade-pass">合格 78分</span>
+                </div>
+                <div class="detail-content">
+                    <strong>回复内容：</strong>腺病毒肺炎（第42条），考试里最标准、最常考的热型是：稽留热为主，也可呈弛张热...
+                </div>
+                <div class="detail-meta">
+                    <span>📏 答案长度: 232字</span>
+                    <span>✅ 准确性: 25/35</span>
+                    <span>📚 专业表达: 25/25</span>
+                </div>
+                <div class="strengths">
+                    <span class="strength-tag">原理解释清晰</span>
+                    <span class="strength-tag">专业术语丰富</span>
+                    <span class="strength-tag">条理清晰</span>
+                    <span class="strength-tag">提供考试技巧</span>
+                    <span class="strength-tag">内容详实</span>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-header">
+                    <span class="detail-title">#11 - 兼职+副主任护师+刘志英</span>
+                    <span class="grade-badge grade-good">良好 83分</span>
+                </div>
+                <div class="detail-content">
+                    <strong>回复内容：</strong>选B 患儿为36周早产儿...这类新生儿最常见的惊厥原因是新生儿缺氧缺血性脑病（HIE）、颅内出血等围生期脑损伤...
+                </div>
+                <div class="detail-meta">
+                    <span>📏 答案长度: 284字</span>
+                    <span>✅ 准确性: 30/35</span>
+                    <span>📚 专业表达: 25/25</span>
+                </div>
+                <div class="strengths">
+                    <span class="strength-tag">给出明确答案</span>
+                    <span class="strength-tag">包含计算过程</span>
+                    <span class="strength-tag">有原理解释</span>
+                    <span class="strength-tag">专业术语丰富</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: #666; font-size: 0.9em; text-align: center;">
+                兼职答疑AI评估系统 v1.0 | 数据来源: 客户群聊天记录2026-04-15.xlsx
+            </h3>
+        </div>
+    </div>
+</body>
+</html>

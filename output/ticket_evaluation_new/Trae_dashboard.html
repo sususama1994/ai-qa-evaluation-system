@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工单答疑评估仪表盘（新评分规则）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+.container { max-width: 1600px; margin: 0 auto; }
+header { text-align: center; color: white; padding: 30px 0; }
+header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+header p { font-size: 1.1em; opacity: 0.9; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+.card .value { font-size: 2.2em; font-weight: bold; color: #333; }
+.card .label { color: #666; font-size: 0.9em; margin-top: 8px; }
+.charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+@media (max-width: 1200px) { .charts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) { .charts { grid-template-columns: 1fr; } }
+.chart-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+.chart-card h3 { color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+.table-card { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+th { background: #f8f9fa; color: #666; font-weight: 600; }
+tr:hover { background: #fafafa; }
+.grade-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+footer { text-align: center; color: rgba(255,255,255,0.7); padding: 20px; }
+.legend { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; font-size: 12px; }
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>📊 工单答疑评估仪表盘</h1>
+<p>新评分规则 · 满分10分制 · 4档评分 | 2026年05月 | 共 49 条记录</p>
+</header>
+<div class="cards">
+<div class="card"><div class="value">49</div><div class="label">评估总数</div></div>
+<div class="card"><div class="value">5</div><div class="label">老师数</div></div>
+<div class="card"><div class="value">6.1</div><div class="label">平均分</div></div>
+<div class="card"><div class="value">31</div><div class="label">优秀(10分)</div></div>
+<div class="card"><div class="value">7</div><div class="label">良好(8分)</div></div>
+<div class="card"><div class="value">5</div><div class="label">合格(6分)</div></div>
+<div class="card"><div class="value">6</div><div class="label">不合格(0分)</div></div>
+<div class="card"><div class="value">49</div><div class="label">场景1</div></div>
+</div>
+<div class="charts">
+<div class="chart-card">
+<h3>📈 老师平均分排名</h3>
+<canvas id="teacherChart"></canvas>
+</div>
+<div class="chart-card">
+<h3>🥧 档位分布</h3>
+<canvas id="gradeChart"></canvas>
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#52c41a"></div>优秀(10分)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#1890ff"></div>良好(8分)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#faad14"></div>合格(6分)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#f5222d"></div>不合格(0分)</div>
+</div>
+</div>
+<div class="chart-card">
+<h3>📊 场景分布</h3>
+<canvas id="sceneChart"></canvas>
+</div>
+</div>
+<div class="table-card">
+<h3>📋 评估明细</h3>
+<table>
+<thead>
+<tr>
+<th>序号</th><th>receive_uid</th><th>场景类型</th><th>科目</th><th>题型</th>
+<th>还原题目</th><th>老师回复</th><th>评分</th><th>等级</th><th>评分理由</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>场景1</td><td>护理</td><td>A1/A2型题</td><td>患者，体重60kg，诊断为中度等渗性缺水，第一个24小时应补给液体量（包括日需量）为 {A:3000mL,B:4000mL,C:5000mL,D:3500mL,...</td><td>答案是 D。
+
+在补液时，第一个24小时补液1/2是指已经损失量的1/2，而不是总量（每日需要量、已损失量、继续损失量）的1/2。具体来说：
+
+- **生理需要...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>2</td><td>0</td><td>场景1</td><td>护理</td><td>A3/A4型题</td><td>患者，男性，25岁，3年前因车祸致血胸住院，已治愈，今无明显诱因下突感胸闷不适。体格检查:右侧呼吸音减弱。胸片:右肺压缩90%。 目前主要采取的治疗措施是 {A...</td><td>根据题干描述，患者有血胸病史，现无明显诱因出现胸闷不适，右侧呼吸音减弱，胸片示右肺压缩 90%。这些症状和体征并不足以直接判断为张力性气胸。张力性气胸的典型表现...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>3</td><td>7928</td><td>场景1</td><td>护理</td><td>B1型题</td><td>治疗化脓性链球菌引 起的急性咽炎，宜选用的药物是 {A:链霉素,B:氯霉素,C:四环素,D:红霉素,E:阿奇霉素} 无...</td><td>答案：B。患者有肺炎、高热、呼吸困难等症状，并且胸腔穿刺抽出脓液后脓液未见减少。这表明可能存在急性脓胸的情况，需要及时有效的引流来控制感染并改善呼吸功能。在进行...</td><td style="color:#faad14;font-weight:bold">6分</td><td><span class="grade-badge" style="background:#faad1420;color:#faad14">合格</span></td><td>解答了部分问题，但未明确给出正确答案...</td></tr><tr><td>4</td><td>0</td><td>场景1</td><td>护理</td><td>X型题</td><td>等渗性缺水的处理原则为 {A:消除原发病因,B:防止或减少水和钠的继续丧失,C:防止血液浓缩,D:补充血清氯,E:用等渗盐水或平衡盐溶液补充血容量} 防止血液浓...</td><td>不选C是因为防止血液浓缩并不是等渗性缺水处理的核心原则。在等渗性缺水中，水和钠成比例丢失，血清钠浓度通常维持在正常范围内，细胞外液渗透压也无明显变化。因此，治疗...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>5</td><td>0</td><td>场景1</td><td>护理</td><td>案例分析题</td><td>患者，女，50岁，因“头痛、头晕（非旋转性）伴双膝关节阵发性疼痛1个月”来诊。查体：虚弱貌，右颈前外侧饱满，右胸锁乳突肌内侧可扪及约3cm×3cm的质韧肿物，轻...</td><td>答案：BDEF
+
+全面填写检查项目需要结合患者的症状、体征及可能的疾病进行综合分析。本例中，患者有头痛、头晕、双膝关节阵发性疼痛，同时查体发现颈部肿物，既往还有...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>6</td><td>0</td><td>场景1</td><td>护理</td><td>案例分析题</td><td>患者，女，29岁，怀孕7个月余，晨起突发畏寒、发热，测体温39.5℃，伴疲乏无力，恶心、呕吐，下腹部不适，排尿时有烧灼感，门诊查血常规示白细胞计数和中性粒细胞计...</td><td>答案：BCDEF
+
+关于学员提到的E选项“取好尿标本于2小时内送检”与书上有出入的问题，根据最新的权威知识库信息，确实存在不同教材对送检时间有不同的建议。7版基...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>7</td><td>0</td><td>场景1</td><td>护理</td><td>A1/A2型题</td><td>患者，男性，30岁。因遭电击致心跳骤停，经积极抢救后心跳恢复。而后出现胸闷、气促、呼吸困难、躁动不安。患者不会出现的是 {A:血pH小于7.35,B:PaCO<...</td><td>答案：E
+
+患者在经历电击导致心跳骤停并复苏后，出现胸闷、气促、呼吸困难和躁动不安等症状，提示可能存在呼吸性酸中毒。在这种情况下，以下选项中：
+
+- A. 血p...</td><td style="color:#f5222d;font-weight:bold">0分</td><td><span class="grade-badge" style="background:#f5222d20;color:#f5222d">不合格</span></td><td>未提供有效解答，存在不专业用语...</td></tr><tr><td>8</td><td>0</td><td>场景1</td><td>护理</td><td>A3/A4型题</td><td>患者,27岁,已婚,宫内孕34周,BP160/95mmHg,P110次/分,尿蛋白(+)｡右侧脚踝轻度水肿,无头痛表现｡既往身体健康,月经正常｡查体:忧郁面容,...</td><td>答案是D，重度子痫前期。
+
+根据题干信息，患者27岁，宫内孕34周，血压160/95mmHg，尿蛋白（+），右侧脚踝轻度水肿。虽然舒张压未达到110mmHg，但...</td><td style="color:#f5222d;font-weight:bold">0分</td><td><span class="grade-badge" style="background:#f5222d20;color:#f5222d">不合格</span></td><td>答案与正确答案不符，存在明显知识点错误...</td></tr><tr><td>9</td><td>0</td><td>场景1</td><td>护理</td><td>X型题</td><td>患者男性，41岁，最近3个月来高热与缓解相交替，伴极度疲乏、腹痛、腹泻、高血压、消瘦、盗汗，腰部疼痛明显。体检：颈部、锁骨上、腹股沟均有淋巴结肿大。淋巴结活检证...</td><td>不选C是因为腹泻可以作为护理诊断的原因如下：
+
+腹泻虽然是一个症状，但在护理实践中，它也可以被视为一个护理问题。这是因为腹泻不仅反映了患者的病理状态，还对患者的...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>10</td><td>0</td><td>场景1</td><td>临床</td><td>X型题</td><td>慢性阻塞性肺疾病的并发症有 {A:自发性气胸,B:肺性脑病,C:慢性肺源性心脏病,D:慢性呼吸衰竭,E:支气管肺炎} 解析答案不符...</td><td>答案：A、B、C、D、E
+
+解析：慢性阻塞性肺疾病（COPD）确实可以引发多种并发症，包括但不限于以下几种：
+
+- **自发性气胸**（选项A）：由于肺泡壁变薄...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>11</td><td>0</td><td>场景1</td><td>临床</td><td>案例分析题</td><td>患者男性，56岁，发现血糖升高10年，因血糖控制不佳入院。有冠心病病史5年，有长期吸烟史，仍未戒烟。查体：T36.5℃，P73次/min，R16次/min，BP...</td><td>答案：AEF
+
+解析：根据题干信息，患者服药1个月后出现肌肉酸痛，并且检查结果显示肝功能异常（谷丙转氨酶120 U/L，谷草转氨酶90 U/L）和肌酸激酶显著升...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>12</td><td>0</td><td>场景1</td><td>临床</td><td>A3/A4型题</td><td>患者男，46岁，因患肝硬化、门脉高压症，突然一次大量呕血。患者表情淡漠，口渴明显，面色苍白，皮肤湿冷。心率115/分，血压85/60mmHg，呼吸浅快。考虑出现...</td><td>答案：D
+
+根据题干信息和历史回复内容，患者目前处于休克代偿期、中度休克。具体分析如下：
+
+1. **神志**：题干描述患者神志尚清楚，但有烦躁不安的表现，这符...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>13</td><td>0</td><td>场景1</td><td>临床</td><td>A1/A2型题</td><td>下列备注答案中，哪一个属于逆规散光 {A:-3.00DS/-1.50DC×45,B:-2.00DS/-2.25DC×90,C:-4.00DS/+1.25DC×4...</td><td>不选其他选项是因为它们不符合逆规散光的定义。根据题干和历史回复内容，逆规散光是指以负柱镜为参考，散光轴向在90±30度之间的散光。具体分析如下：
+
+- A. -...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>14</td><td>0</td><td>场景1</td><td>临床</td><td>X型题</td><td>鼻出血烧灼法止血可以用 {A:激光,B:电灼,C:射频,D:化学药物,E:冷冻} 冷冻属于烧灼法...</td><td>答案：ABCD
+
+冷冻疗法虽然可以用于治疗鼻出血，但不归类为烧灼法。烧灼法通常涉及热或化学凝固，而冷冻则是通过低温导致组织坏死。因此，正确选项是A. 激光、B....</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>15</td><td>0</td><td>场景1</td><td>临床</td><td>A1/A2型题</td><td>骨折原始骨痂形成期一般约需要 {A:10～14天,B:3～5天,C:8～12周,D:4～8周,E:12～24周} 我觉得是4~8周。...</td><td>答案：E
+
+根据最新的权威知识库信息，骨折原始骨痂形成期一般约需要12～24周。在这个阶段，骨折断端附近的骨内、外膜增生，新生血管长入，成骨细胞大量增殖并分泌骨...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>16</td><td>0</td><td>场景1</td><td>临床</td><td>案例分析题</td><td>患儿女，5岁，因“抽搐1h”于8月来诊。查体：T39.5℃，P100次/min，R22次/min，BP94/67mmHg；发育正常，营养好；昏迷，脑膜刺激征（-...</td><td>理解你的困惑，这种情况确实容易让人感到迷茫。我们来梳理一下这道题的核心知识点和正确答案。
+
+**答案：ABDEF**
+
+1. **A. 补液**：正确。腹泻及发...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>17</td><td>0</td><td>场景1</td><td>临床</td><td>A3/A4型题</td><td>患者女性，65岁，咽痛1月余，查体:右侧扁桃体肿大，鼻咽部未见异常，双肺呼吸音清晰，心脏听诊无异常。腹软，无压痛，未触及腹部包块，肝脾肋下未及，移动性浊音阴性。...</td><td>答案：E. 45～50Gy
+
+根据最新的题库修正，正确答案是E选项，即45～50Gy。这个剂量范围通常用于霍奇金淋巴瘤或某些高度侵袭性淋巴瘤的根治性放疗，尤其是...</td><td style="color:#faad14;font-weight:bold">6分</td><td><span class="grade-badge" style="background:#faad1420;color:#faad14">合格</span></td><td>仅解答了题干中的1个问题，且该问题的答案正确、无错误...</td></tr><tr><td>18</td><td>0</td><td>场景1</td><td>影像</td><td>X型题</td><td>永存动脉干的解剖学特点是 {A:肺动脉起源于主动脉,B:均合并房间隔缺损,C:一组半月瓣,D:均合并室间隔缺损,E:半月瓣可为二叶、三叶或四叶瓣} 答案错误，A...</td><td>不选A是因为在永存动脉干中，肺动脉并不起源于主动脉，而是与主动脉共同形成一个单一的动脉干。这个共同的动脉干同时供应体循环和肺循环，而不是肺动脉单独从主动脉分出。...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>19</td><td>0</td><td>场景1</td><td>影像</td><td>案例分析题</td><td>患者男，45岁，风湿性二尖瓣狭窄球囊扩张术后，某清晨起床后，突然出现左下肢剧烈疼痛，不能站立行走。 该患者还可以发生哪些部位的栓塞 {A:椎动脉栓塞,B:大脑中...</td><td>答案：CDE
+
+关于您提到的两道题答案不一致的问题，我来为您详细解释一下。
+
+在风湿性二尖瓣狭窄的情况下，左心房容易形成血栓。这些血栓一旦脱落，会随体循环动脉血...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>20</td><td>0</td><td>场景1</td><td>影像</td><td>B1型题</td><td>适用于观察胎儿骨骼的三维显示方式属于 {A:速度-方差显示,B:透明成像,C:结构成像,D:能量显示,E:表面成像} 第四题答案和解析对不上...</td><td>答案：B
+
+解析：
+
+选项A：速度-方差显示主要用于显示血流的速度和方向等信息，重点在血流动力学方面，并非用于观察胎儿骨骼。
+
+选项B：透明成像模式是在容积数据...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>21</td><td>0</td><td>场景1</td><td>影像</td><td>A1/A2型题</td><td>下列不属于心肌超声造影剂特点的是 {A:微气泡直径小于红细胞直径,B:微气泡要有薄膜包裹,C:微气泡的压缩系数要小,D:微气泡密度要低,E:微气泡弥散度要低} ...</td><td>答案：C
+
+不选C是因为心肌超声造影剂的微气泡需要有较高的压缩系数，这样才能在超声作用下产生明显的非线性振动，增强造影效果。如果微气泡的压缩系数小，其对超声波的...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>22</td><td>0</td><td>场景1</td><td>影像</td><td>A3/A4型题</td><td>按照玻尔理论，核外电子因离核远近不同而具有不同的壳层，主量子数为n的壳层可容纳的电子数为：N<sub>n</sub>=2n<sup>2</sup>，半径最小的壳...</td><td>答案：A
+
+根据原子结构的电子排布规则，L层（第二层）最多可以容纳8个电子。因此，L层可以容纳6个电子是正确的。具体分析如下：
+
+- 选项A：L层对应主量子数n...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>23</td><td>0</td><td>场景1</td><td>影像</td><td>案例分析题</td><td>患者，女性，62岁。患高血压26余年，糖尿病12年。今晨突发左胸痛伴有呼吸困难由急诊入院。查体：患者颜面苍白，大汗淋漓，呼吸急促。血压：100/60mmHg，心...</td><td>答案：ACDEF
+
+解析内提到的答案与题目正确答案确实存在差异。根据题干和权威知识库的信息，我们来重新分析一下每个选项：
+
+- **A. 心肌声学造影**：可以...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>24</td><td>0</td><td>场景1</td><td>影像</td><td>X型题</td><td>下列哪项是腮腺混合瘤的声像图表现 {A:均匀分布的等回声中有无回声液区,B:内部为均匀低回声或等回声,C:病变轮廓完整，界限清晰，呈圆形、椭圆形或表面呈分叶状,...</td><td>答案：ABCD
+
+关于你的疑问，D选项“内部为均匀低回声中有蜂窝状小分隔”确实是腮腺混合瘤的一种声像图表现。腮腺混合瘤的内部回声可以有以下几种形式：
+
+1. *...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>25</td><td>0</td><td>场景1</td><td>影像</td><td>A1/A2型题</td><td>关于超声评价主动脉瓣狭窄程度的方法错误的是 {A:瓣口面积,B:瓣叶开放直径,C:跨瓣压差,D:血流峰值速度,E:以上都不对} 答案有问题吧，以上都对才是吧...</td><td>答案：E
+
+这道题的正确答案确实是E。我们来详细解析一下各个选项：
+
+A. **瓣口面积**：这是评估主动脉瓣狭窄程度的重要指标之一，通常通过连续方程法计算得出...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>26</td><td>0</td><td>场景1</td><td>影像</td><td>A3/A4型题</td><td>患者，女，55岁。无明显诱因出现发热，体温38.7℃，1周以来出现肝区疼痛，上腹饱胀，食欲缺乏，乏力，CT检查发现肝脏多发稍低密度病灶，大小不一，CT值30～4...</td><td>答案：B. 肝细胞癌并肝内转移
+
+根据题干和选项，我们来分析每个选项的可能性：
+
+A. **肝血管瘤**：通常表现为边界清晰的肿块，影像学检查可见典型特征。如果...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>27</td><td>9663</td><td>场景1</td><td>药学</td><td>A1/A2型题</td><td>我国中药新药按药品管理要求分为 {A:一类,B:四类,C:五类,D:三类,E:二类} 前一个题目解析有5类...</td><td>中药注册按照中药创新药、中药改良型新药、古代经典名方中药复方制剂、同名同方药等进行分类。中药注册是四类...</td><td style="color:#faad14;font-weight:bold">6分</td><td><span class="grade-badge" style="background:#faad1420;color:#faad14">合格</span></td><td>解答了部分问题，但未明确给出正确答案...</td></tr><tr><td>28</td><td>9663</td><td>场景1</td><td>药学</td><td>A3/A4型题</td><td>患者女性，57岁，因“多饮多尿6个月”来诊。查体:血压140/87mmHg（1mmHg=0.133kPa），心率70次/分，腰围85cm，体重指数25.3kg/...</td><td>感谢反馈，已修改...</td><td style="color:#f5222d;font-weight:bold">0分</td><td><span class="grade-badge" style="background:#f5222d20;color:#f5222d">不合格</span></td><td>回复内容不足以构成有效解答...</td></tr><tr><td>29</td><td>9663</td><td>场景1</td><td>药学</td><td>案例分析题</td><td>案例摘要：患者，男性，60岁。阵发性心悸1年，有胸闷表现，近来重体力活动受限，3天前出现下肢浮肿。诊断为扩张性心肌病、心功能不全。入院予以洋地黄、利尿剂和扩血管...</td><td>对于单纯由强心苷中毒引起的房室传导阻滞，补钾是需要非常谨慎甚至避免的，因为血钾过高会进一步抑制心脏的传导系统，使传导阻滞加重，甚至导致心脏停搏。严重低钾血症（2...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>30</td><td>9663</td><td>场景1</td><td>药学</td><td>X型题</td><td>防止制剂中药物氧化的方法有 {A:驱氧,B:避光,C:加入抗氧剂,D:加金属离子络合剂,E:选择适宜的包装材料} B应该也要选上，光线会加速氧化...</td><td>感谢反馈，已处理...</td><td style="color:#f5222d;font-weight:bold">0分</td><td><span class="grade-badge" style="background:#f5222d20;color:#f5222d">不合格</span></td><td>回复内容不足以构成有效解答...</td></tr><tr><td>31</td><td>0</td><td>场景1</td><td>药学</td><td>X型题</td><td>对多西环素的描述，错误的是 {A:作用维持时间较四环素长,B:抗菌作用较四环素强,C:口服吸收快、完全，完全不受食物影响,D:对铜绿假单胞菌感染无效，但对伤寒杆...</td><td>答案：CD
+
+不选C是因为多西环素的口服吸收虽然较快且较为完全，但它并不是完全不受食物影响的。食物（尤其是含金属离子的食物，如牛奶、豆制品、含钙高的蔬菜）会与多...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>32</td><td>0</td><td>场景1</td><td>药学</td><td>A3/A4型题</td><td>女，70岁，进食后上腹胀满伴剑突下疼痛及气短10个月，乏力消瘦1个月。胸片提示左心影后气液平面。 首先考虑下列哪项诊断 {A:心绞痛,B:慢性胃炎,C:贲门癌,...</td><td>答案：D
+
+解析：
+题目要求选择关于K<sub>m</sub>值意义的错误表述。根据权威知识库的信息，我们可以明确以下几点：
+
+- K<sub>m</sub>是...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>33</td><td>0</td><td>场景1</td><td>药学</td><td>B1型题</td><td>窦房结和房室结的血液供应更多来源于 {A:前降支,B:对角支,C:右冠状动脉,D:回旋支,E:左冠状动脉主干} 首要标准不是有效性吗...</td><td>答案：C. 安全性
+
+首要标准是安全性，而不是有效性。在临床用药过程中，确保患者的安全是最基本也是最重要的原则。即使一种药物非常有效或经济实惠，但如果它对患者的...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>34</td><td>0</td><td>场景1</td><td>药学</td><td>A1/A2型题</td><td>纵隔神经源性肿瘤常发生于下列哪项 {A:前纵隔,B:中纵隔,C:后纵隔,D:上纵隔,E:下纵隔} 呢^_^...</td><td>答案：D
+
+不选D是因为：距肛门口6cm时，药物主要通过直肠上静脉吸收，经门静脉进入肝脏，此时无法避免肝脏首过效应。而当栓剂距肛门口约2cm时，药物主要通过直肠...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>35</td><td>0</td><td>场景1</td><td>口腔</td><td>A1/A2型题</td><td>牙槽嵴修整适应证时间在拔牙后 {A:2－3周,B:4－5周,C:6－7周,D:7－8周,E:8－12周} 应该选E...</td><td>不选E是因为在拔牙后8-12周时，牙槽骨已经经历了较长时间的改建和吸收，此时进行牙槽嵴修整术可能会遇到更多的困难，并且可能已经形成了较为固定的牙槽嵴形态。如果在...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>36</td><td>0</td><td>场景1</td><td>口腔</td><td>X型题</td><td>咬合干扰表现为 {A:前伸干扰,B:非工作侧干扰  ,C:ICP干扰,D:工作侧干扰,E:后退干扰} 工作侧干扰和后退干扰有什么表现呢...</td><td>工作侧干扰和后退干扰的具体表现如下：
+
+**工作侧干扰：**
+- **定义**：当下颌向一侧进行咀嚼运动（即工作侧运动）时，工作侧牙齿的接触关系出现异常。正常情...</td><td style="color:#faad14;font-weight:bold">6分</td><td><span class="grade-badge" style="background:#faad1420;color:#faad14">合格</span></td><td>解答了部分问题，但未明确给出正确答案...</td></tr><tr><td>37</td><td>0</td><td>场景1</td><td>口腔</td><td>案例分析题</td><td>患者女性，26岁。主诉半年前左上后牙因嚼及砂粒而有痛感，随即消失，以后有咬合不适感，并出现冷热刺激痛。近一月有自发性疼痛。口腔检查左上颌第一磨牙未见龋洞，左上颌...</td><td>答案：E
+
+学员提到答案少了一个C，但根据题干和历史回复内容，正确答案确实是E。让我详细解释一下各个选项的错误点：
+
+**不选C是因为：**
+- 选项C仅提到对...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>38</td><td>0</td><td>场景1</td><td>口腔</td><td>X型题</td><td>患者男，因车祸致颌面部外伤，就诊时口内较多血凝块，上颌骨后坠移位，呼吸急促，伴有轻度的“三凹”症状，此时有效的急救措施为 {A:吸氧,B:悬吊后坠的上颌骨块,C...</td><td>不选D是因为插入通气导管在急救中的作用并非“有限”，而是非常关键的措施之一。题干中提到患者上颌骨后坠移位、口腔内有血凝块，同时伴有呼吸急促和轻度“三凹”症状，提...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>39</td><td>7920</td><td>场景1</td><td>口腔</td><td>A1/A2型题</td><td>可摘局部义齿修复，下列说法哪项正确 {A:基托蜡型与天然牙接触的舌侧边缘，为增加修复体固位稳定应止于余留牙冠的倒凹区,B:基托蜡型与口内天然牙接触的舌侧边缘，应...</td><td>答案选D。唇颊舌腭侧基托边缘稍厚且圆钝，有利于获得良好封闭作用，增强义齿的固位和稳定性，D选项正确。基托蜡型与天然牙接触的舌侧边缘若止于余留牙冠的倒凹区，会导致...</td><td style="color:#1890ff;font-weight:bold">8分</td><td><span class="grade-badge" style="background:#1890ff20;color:#1890ff">良好</span></td><td>回答较为完整，答案正确，逻辑清晰，但缺少关键考点延伸...</td></tr><tr><td>40</td><td>7920</td><td>场景1</td><td>口腔</td><td>A3/A4型题</td><td>一患有双侧完全性唇腭裂的患儿，否认家族中有类似病史。临床表现提示可能患有某种全身发育畸形综合征。关于其临床检查记录: 耳检查应注意 {A:外耳道分泌物,B:乳突...</td><td>已在后台登记，稍后进行修改。...</td><td style="color:#f5222d;font-weight:bold">0分</td><td><span class="grade-badge" style="background:#f5222d20;color:#f5222d">不合格</span></td><td>回复内容不足以构成有效解答...</td></tr><tr><td>41</td><td>11123</td><td>场景1</td><td>口腔</td><td>A3/A4型题</td><td>一患者，<img width="43" height="13" src="https://bdcdn-pub.ahutiku.com/ahuyiako/stat...</td><td>正确答案是D。这道题的解题关键在于对右上7（伸长且松动牙）的处理意见。一.右上7、8的状态评估：
+1.下垂4mm：严重的伸长会导致合平面严重紊乱，单纯调合（磨除...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>42</td><td>11123</td><td>场景1</td><td>口腔</td><td>X型题</td><td>体瓷和切瓷的构筑中，下列说法错误的是 {A:体瓷构筑时，应先按牙冠实际相等尺寸完成牙冠长宽外形,B:步法回切是指邻面回切、切端回切、唇面回切、舌面回切,C:三等...</td><td>正确答案是B。“步法回切”特指在切端通过阶梯状切除，来形成类似天然牙“发育叶”或“指状结构”的特定手法。它主要解决的是透明度与内部解剖形态，而不是简单地对邻、切...</td><td style="color:#faad14;font-weight:bold">6分</td><td><span class="grade-badge" style="background:#faad1420;color:#faad14">合格</span></td><td>仅解答了题干中的1个问题，且该问题的答案正确、无错误...</td></tr><tr><td>43</td><td>0</td><td>场景1</td><td>卫生</td><td>A1/A2型题</td><td>WHO推荐成人每日食盐摄入量不应超过 {A:7g,B:8g,C:6g,D:5g,E:9g} 有的材料上写的是6克...</td><td>答案：D. 5g
+
+关于您提到的有些材料上写的是6克，这可能是不同机构或指南之间的差异。世界卫生组织（WHO）推荐的成人每日食盐摄入量不应超过5克（约2000毫...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>44</td><td>0</td><td>场景1</td><td>卫生</td><td>X型题</td><td>产前诊断的对象包括 {A:生育过低体重儿者,B:生育过唇裂、腭裂儿者,C:生育过先天性心脏病儿者,D:生育过染色体异常儿者,E:有新生儿死亡者} 该题与本章第1...</td><td>答案：BCDE
+
+这道题的答案是BCDE。根据权威知识库中的信息，产前诊断的对象包括：
+
+- B. 生育过唇裂、腭裂儿者
+- C. 生育过先天性心脏病儿者
+- ...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>45</td><td>0</td><td>场景1</td><td>卫生</td><td>A3/A4型题</td><td>在某地进行的吸烟与肺癌关系的研究显示，该地人群肺癌年死亡率为0.56‰，吸烟与不吸烟者的肺癌年死亡率分别为0.96‰和0.07‰。 上述研究的特异危险度（AR）...</td><td>答案：D. 0.89‰
+
+特异危险度（AR）是指暴露组发病率（或死亡率）与非暴露组发病率（或死亡率）的差值。根据题干中的数据，吸烟组肺癌死亡率为96/10万，非...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>46</td><td>0</td><td>场景1</td><td>卫生</td><td>案例分析题</td><td>南方L村近日发生多起自毙死鼠，一村民在村外，捡到一只刚断气的野兔，他剥皮煮熟，一家4口人一起吃了。2日后发病，恶寒战栗，高烧40度，脉搏细速，呼吸急促，颜面潮红...</td><td>不选F是因为青霉素并不是鼠疫预防性服药的首选药物。根据权威知识库中的信息，鼠疫的预防性服药首选磺胺制剂，成人首次2g，其后4～6小时服用1g，一般连服5日。青霉...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr><tr><td>47</td><td>0</td><td>场景1</td><td>卫生</td><td>案例分析题</td><td>患者女性，36岁，2003年5月10日入院。病人5天前发热，最高体温39.5℃，有干咳，无痰，伴关节酸痛，乏力。查体无阳性体征。实验室检查：5月11日血常规示W...</td><td>请解释一下F选项是否是正确答案...</td><td style="color:#f5222d;font-weight:bold">0分</td><td><span class="grade-badge" style="background:#f5222d20;color:#f5222d">不合格</span></td><td>回复内容不足以构成有效解答...</td></tr><tr><td>48</td><td>0</td><td>场景1</td><td>卫生</td><td>X型题</td><td>新时期的卫生工作方针是 {A:以基层为重点，预防为主,B:面向工农兵,C:中西医并重,D:依靠科技与教育，动员全社会参与,E:为人民健康服务，为社会主义现代化建...</td><td>答案：ACE
+
+这道题考察的是新时期的卫生工作方针。根据2016年全国卫生与健康大会的精神，新时期我国的卫生和健康工作方针是“以基层为重点，以改革创新为动力，预...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案正确，逻辑清晰，补充了考点拓展...</td></tr><tr><td>49</td><td>0</td><td>场景1</td><td>卫生</td><td>A1/A2型题</td><td>流行病学工作深度的三个范畴是 {A:揭示现象，找出原因，提供措施,B:描述性流行病学、分析性流行病学、实验流行病学,C:观察法、实验法、数理法,D:传染病、非传...</td><td>答案：A
+
+流行病学工作深度的三个范畴是“揭示现象，找出原因，提供措施”。
+
+**解析：**
+
+- **选项A：“揭示现象，找出原因，提供措施”** 是流行病学...</td><td style="color:#52c41a;font-weight:bold">10分</td><td><span class="grade-badge" style="background:#52c41a20;color:#52c41a">优秀</span></td><td>所有问题均已解答，答案与正确答案完全一致，表述专业、逻辑清晰，补充了关键考点和解题思路...</td></tr>
+</tbody>
+</table>
+</div>
+<footer>
+<p>工单答疑评估系统（新评分规则） | 2026-05-12 17:51:38</p>
+</footer>
+</div>
+<script>
+new Chart(document.getElementById("teacherChart"), {
+type: "bar",
+data: { labels: [0, 7928, 9663, 7920, 11123], datasets: [{ label: "平均分", data: [8.8, 6.0, 3.5, 4.0, 8.0], backgroundColor: "#667eea", borderRadius: 8 }] },
+options: { responsive: true, scales: { y: { beginAtZero: true, max: 10 } } }
+});
+new Chart(document.getElementById("gradeChart"), {
+type: "doughnut",
+data: { labels: ["优秀(10分)", "良好(8分)", "合格(6分)", "不合格(0分)"], datasets: [{ data: [31, 7, 5, 6], backgroundColor: ["#52c41a", "#1890ff", "#faad14", "#f5222d"] }] },
+options: { responsive: true, cutout: "60%" }
+});
+new Chart(document.getElementById("sceneChart"), {
+type: "pie",
+data: { labels: ["场景1", "场景2", "场景3"], datasets: [{ data: [49, 0, 0], backgroundColor: ["#667eea", "#764ba2", "#f093fb"] }] },
+options: { responsive: true }
+});
+</script>
+</body>
+</html>
